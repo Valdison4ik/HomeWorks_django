@@ -25,7 +25,7 @@ class TaskModel(TimeStamp1):
                                         blank=True,
                                         related_name='tasks',
                                         verbose_name='Categories')
-    status = models.CharField(default='new',
+    status = models.CharField(default=Statuses.NEW,
                               max_length=15,
                               choices=Statuses,
                               verbose_name='Status',

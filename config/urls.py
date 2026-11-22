@@ -17,6 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
+from apps.task_manager.views import create_task, list_task, task_detail, statistic_task
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/v1/task/', list_task, name='list_task'),
+    path('api/v1/task/', create_task, name='create_task'),
+    path('api/v1/task/<int:pk>/', task_detail, name='task_by_id'),
+    path('api/v1/task/statistic/', statistic_task, name='statistic_task'),
 ]
