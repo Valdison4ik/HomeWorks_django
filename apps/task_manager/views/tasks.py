@@ -8,11 +8,27 @@ from rest_framework import status
 from apps.task_manager.serializers import TaskCreateSerializer, TaskSerializer, TaskDetailSerializer
 from apps.task_manager.models import TaskModel
 from apps.base.models import Statuses
+from apps.base.constants import DAYS_OF_WEEK
 
 
 @api_view(['GET'])
 def list_task(request):
     tasks = TaskModel.objects.all()
+
+    day_param = request.query_params.get('day')
+
+    if day_param:
+        week_day_num = DAYS_OF_WEEK.get(day_param.strip().lower())
+
+        if week_day_num is None:
+            return Response(
+                {'error': f'Некорректный день недели: "{day_param}".'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Фильтруем по дню недели поля deadline
+        tasks = tasks.filter(deadline__week_day=week_day_num)
+
     serializer = TaskSerializer(tasks, many=True)
     return Response(serializer.data, status=status.HTTP_200_OK)
 

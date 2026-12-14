@@ -2,16 +2,35 @@ from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.pagination import PageNumberPagination
 
 from apps.task_manager.models import SubTaskModel
 from apps.task_manager.serializers import SubTaskCreateSerializer
 
 
+class SubTaskPagination(PageNumberPagination):
+    page_size = 2
+
+
 class SubTaskListCreateView(APIView):
     def get(self, request):
-        subtasks = SubTaskModel.objects.all()
-        serializer = SubTaskCreateSerializer(subtasks, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        subtasks = SubTaskModel.objects.all().order_by('-created_at')
+
+        task_title = request.query_params.get('task') or request.query_params.get('task_title')
+        subtask_status = request.query_params.get('status')
+
+        if task_title:
+            subtasks = subtasks.filter(task__title__icontains=task_title)
+
+        if subtask_status:
+            subtasks = subtasks.filter(status__iexact=subtask_status)
+
+        paginator = SubTaskPagination()
+        paginated_subtasks = paginator.paginate_queryset(subtasks, request, view=self)
+
+        serializer = SubTaskCreateSerializer(paginated_subtasks, many=True)
+        # return Response(serializer.data, status=status.HTTP_200_OK)
+        return paginator.get_paginated_response(serializer.data)
 
     def post(self, request):
         serializer = SubTaskCreateSerializer(data=request.data)
