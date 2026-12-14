@@ -3,6 +3,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.serializers import ModelSerializer, DateTimeField, StringRelatedField
 
 from apps.task_manager.models import TaskModel
+from apps.task_manager.serializers import SubTaskSerializer
 
 
 class TaskCreateSerializer(ModelSerializer):
@@ -12,11 +13,17 @@ class TaskCreateSerializer(ModelSerializer):
 
     class Meta:
         model = TaskModel
-        fields = ['id','title','description','status','deadline','created_at']
-        read_only_fields = ['id','created_at']
+        fields = [
+            'pk',
+            'title',
+            'description',
+            'categories',
+            'status',
+            'deadline',
+        ]
 
     def validate_deadline(self, value):
-        if value < timezone.now():
+        if value and value < timezone.now():
             raise ValidationError('The deadline date must be in the future')
         return value
 
@@ -30,8 +37,18 @@ class TaskSerializer(ModelSerializer):
 
 
 class TaskDetailSerializer(ModelSerializer):
+    sub_tasks = SubTaskSerializer(many=True, read_only=True)
     categories = StringRelatedField(many=True, read_only=True)
 
     class Meta:
         model = TaskModel
-        fields = '__all__'
+        fields = [
+            'pk',
+            'title',
+            'description',
+            'categories',
+            'status',
+            'deadline',
+            'created_at',
+            'sub_tasks',
+        ]

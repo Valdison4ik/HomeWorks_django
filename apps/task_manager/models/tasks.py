@@ -41,7 +41,7 @@ class TaskModel(TimeStamp1):
         return self.title
 
     class Meta:
-        db_table = 'task'
+        db_table = 'tasks'
         # db_table_comment = 'Задача для выполнения.'
         verbose_name = 'Task'
         verbose_name_plural = 'Tasks'

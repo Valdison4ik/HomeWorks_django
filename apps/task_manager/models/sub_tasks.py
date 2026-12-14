@@ -35,7 +35,7 @@ class SubTaskModel(TimeStamp1):
         return self.title
 
     class Meta:
-        db_table = 'sub_task'
+        db_table = 'sub_tasks'
         # db_table_comment = 'Отдельная часть основной задачи (Task).'
         verbose_name = 'Subtask'
         verbose_name_plural = 'Subtasks'

@@ -13,7 +13,7 @@ class CategoryModel(models.Model):
         return self.name
 
     class Meta:
-        db_table = 'category'
+        db_table = 'categories'
         # db_table_comment = 'Категория выполнения.'
         verbose_name = 'Category'
         verbose_name_plural = 'Categories'
