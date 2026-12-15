@@ -1,7 +1,8 @@
-from django.shortcuts import get_object_or_404
-from rest_framework import status
-from rest_framework.response import Response
-from rest_framework.views import APIView
+from rest_framework import filters, generics
+# from django.shortcuts import get_object_or_404
+# from rest_framework import status
+# from rest_framework.response import Response
+# from rest_framework.views import APIView
 from rest_framework.pagination import PageNumberPagination
 
 from apps.task_manager.models import SubTaskModel
@@ -9,9 +10,40 @@ from apps.task_manager.serializers import SubTaskCreateSerializer
 
 
 class SubTaskPagination(PageNumberPagination):
-    page_size = 2
+    page_size = 3
 
 
+class SubTaskListCreateView(generics.ListCreateAPIView):
+    """
+    Получение списка подзадач (с фильтрацией, поиском, сортировкой и пагинацией)
+    и создание новой подзадачи.
+    """
+    queryset = SubTaskModel.objects.all()
+    serializer_class = SubTaskCreateSerializer
+    pagination_class = SubTaskPagination
+
+    filterset_fields = ['status', 'deadline']
+    search_fields = ['title', 'description']
+    ordering_fields = ['created_at']
+    ordering = ['-created_at']
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        task_title = self.request.query_params.get('task') or self.request.query_params.get('task_title')
+        if task_title:
+            queryset = queryset.filter(task__title__icontains=task_title)
+        return queryset
+
+
+class SubTaskDetailUpdateDeleteView(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Получение, обновление (PUT/PATCH) и удаление конкретной подзадачи.
+    """
+    queryset = SubTaskModel.objects.all()
+    serializer_class = SubTaskCreateSerializer
+
+
+"""
 class SubTaskListCreateView(APIView):
     def get(self, request):
         subtasks = SubTaskModel.objects.all().order_by('-created_at')
@@ -69,3 +101,4 @@ class SubTaskDetailUpdateDeleteView(APIView):
         subtask = self.get_object(pk)
         subtask.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+"""

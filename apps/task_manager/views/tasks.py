@@ -1,9 +1,12 @@
 from django.utils import timezone
 from django.db.models import Count, Q
-from rest_framework.request import Request
+# from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from rest_framework import status
+from rest_framework import filters, generics
+from rest_framework.exceptions import ValidationError
+
 
 from apps.task_manager.serializers import TaskCreateSerializer, TaskSerializer, TaskDetailSerializer
 from apps.task_manager.models import TaskModel
@@ -11,26 +14,46 @@ from apps.base.models import Statuses
 from apps.base.constants import DAYS_OF_WEEK
 
 
-@api_view(['GET'])
-def list_task(request):
-    tasks = TaskModel.objects.all()
+class TaskListCreateView(generics.ListCreateAPIView):
+    """
+    Получение списка задач (с фильтрацией, поиском и сортировкой)
+    и создание новой задачи.
+    """
+    queryset = TaskModel.objects.all()
 
-    day_param = request.query_params.get('day')
+    filterset_fields = ['status', 'deadline']
+    search_fields = ['title', 'description']
+    ordering_fields = ['created_at']
+    ordering = ['-created_at']
 
-    if day_param:
-        week_day_num = DAYS_OF_WEEK.get(day_param.strip().lower())
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return TaskCreateSerializer
+        return TaskSerializer
 
-        if week_day_num is None:
-            return Response(
-                {'error': f'Некорректный день недели: "{day_param}".'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+    def get_queryset(self):
+        queryset = super().get_queryset()
 
-        # Фильтруем по дню недели поля deadline
-        tasks = tasks.filter(deadline__week_day=week_day_num)
+        day_param = self.request.query_params.get('day')
+        if day_param:
+            week_day_num = DAYS_OF_WEEK.get(day_param.strip().lower())
+            if week_day_num is None:
+                raise ValidationError({'error': f'Некорректный день недели: "{day_param}".'})
+            queryset = queryset.filter(deadline__week_day=week_day_num)
 
-    serializer = TaskSerializer(tasks, many=True)
-    return Response(serializer.data, status=status.HTTP_200_OK)
+        return queryset
+
+
+class TaskDetailUpdateDeleteView(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Получение детальной информации, обновление и удаление конкретной задачи.
+    """
+    queryset = TaskModel.objects.all()
+
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return TaskDetailSerializer
+        return TaskCreateSerializer
 
 
 @api_view(['GET'])
@@ -69,6 +92,28 @@ def statistic_task(request):
     return Response(data,
                     status=status.HTTP_200_OK)
 
+"""
+@api_view(['GET'])
+def list_task(request):
+    tasks = TaskModel.objects.all()
+
+    day_param = request.query_params.get('day')
+
+    if day_param:
+        week_day_num = DAYS_OF_WEEK.get(day_param.strip().lower())
+
+        if week_day_num is None:
+            return Response(
+                {'error': f'Некорректный день недели: "{day_param}".'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Фильтруем по дню недели поля deadline
+        tasks = tasks.filter(deadline__week_day=week_day_num)
+
+    serializer = TaskSerializer(tasks, many=True)
+    return Response(serializer.data, status=status.HTTP_200_OK)
+
 
 @api_view(['POST'])
 def create_task(request: Request) -> Response:
@@ -91,3 +136,5 @@ def task_detail(request, pk):
         return Response({'error': 'Task not found'}, status=status.HTTP_404_NOT_FOUND)
     serializer = TaskDetailSerializer(task)
     return Response(serializer.data, status=status.HTTP_200_OK)
+"""
+
