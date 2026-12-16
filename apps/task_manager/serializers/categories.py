@@ -7,7 +7,8 @@ from apps.task_manager.models import CategoryModel
 class CategoryCreateSerializer(ModelSerializer):
     class Meta:
         model = CategoryModel
-        fields = ['pk', 'name']
+        fields = ['pk', 'name', 'is_deleted']
+        read_only_fields = ['is_deleted']
 
     def create(self, validated_data):
         name = validated_data.get('name')

@@ -1,10 +1,10 @@
 from django.db import models
 
-from apps.base.models import TimeStamp1, Statuses
+from apps.base.models import CreatedTimeStampModel, Statuses
 from .tasks import TaskModel
 
 
-class SubTaskModel(TimeStamp1):
+class SubTaskModel(CreatedTimeStampModel):
     """ Отдельная часть основной задачи (Task) """
     title = models.CharField(max_length=255,
                              verbose_name='Title',

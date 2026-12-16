@@ -1,11 +1,11 @@
 from django.db import models
 from django.db.models.functions import TruncDate
 
-from apps.base.models import TimeStamp1, Statuses
+from apps.base.models import CreatedTimeStampModel, Statuses
 from .categories import CategoryModel
 
 
-class TaskModel(TimeStamp1):
+class TaskModel(CreatedTimeStampModel):
     """ Задача для выполнения """
     title = models.CharField(max_length=255,
                              # unique_for_date='created_at',
